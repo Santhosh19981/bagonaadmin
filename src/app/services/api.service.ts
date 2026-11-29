@@ -213,6 +213,56 @@ export class ApiService {
     return this.http.delete(`${this.baseUrl}/menu-subcategories/delete/${id}`);
   }
 
+  // ---- Meal plans (meal slots + combos for multi-day event menus) ----
+
+  getMealPlanAdmin(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/meal-plans/admin`);
+  }
+
+  createMealSlot(body: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/meal-plans/slots`, body);
+  }
+
+  updateMealSlot(id: any, body: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/meal-plans/slots/${id}`, body);
+  }
+
+  setMealSlotCourses(id: any, courseIds: number[]): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/meal-plans/slots/${id}/courses`, { course_ids: courseIds });
+  }
+
+  setMealSlotStatus(id: any, status: string): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/meal-plans/slots/${id}/status`, { status });
+  }
+
+  saveMealSlotOrder(ids: number[]): Observable<any> {
+    return this.http.put(`${this.baseUrl}/meal-plans/slots-order`, { ids });
+  }
+
+  deleteMealSlot(id: any): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/meal-plans/slots/${id}`);
+  }
+
+  createMealCombo(body: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/meal-plans/combos`, body);
+  }
+
+  updateMealCombo(id: any, body: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/meal-plans/combos/${id}`, body);
+  }
+
+  setMealComboStatus(id: any, status: string): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/meal-plans/combos/${id}/status`, { status });
+  }
+
+  deleteMealCombo(id: any): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/meal-plans/combos/${id}`);
+  }
+
+  getBookingMealPlan(bookingId: any): Observable<any> {
+    return this.http.get(`${this.baseUrl}/meal-plans/booking/${bookingId}`);
+  }
+
   // VENDOR SERVICE & ITEM MANAGEMENT
   getServiceItemsByService(serviceId: number): Observable<any> {
     return this.http.get(`${this.baseUrl}/customer/service-items/${serviceId}`);

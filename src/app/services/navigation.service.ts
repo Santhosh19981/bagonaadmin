@@ -70,6 +70,13 @@ export class NavigationService {
             roles: [4] // Admin only
         },
         {
+            id: 'meal-plans',
+            label: 'Meal Plans',
+            route: '/meal-plans',
+            icon: 'meal-plans',
+            roles: [4] // Admin only
+        },
+        {
             id: 'menuItems',
             label: 'Menu Items',
             route: '/menu-items',

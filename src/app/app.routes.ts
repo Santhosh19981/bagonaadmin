@@ -22,6 +22,7 @@ import { ReviewManagementComponent } from './components/review-management/review
 import { OfferManagementComponent } from './components/offer-management/offer-management.component';
 import { AccountsComponent } from './components/accounts/accounts.component';
 import { DiscountManagementComponent } from './components/discount-management/discount-management.component';
+import { MealPlansComponent } from './components/meal-plans/meal-plans.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full', },
@@ -30,6 +31,7 @@ export const routes: Routes = [
   { path: 'menu-categories', component: MenuCategoryComponent, canActivate: [AuthGuard] },
   { path: 'menu-subcategories', component: MenuSubcategoryComponent, canActivate: [AuthGuard] },
   { path: 'menu-items', component: MenuItemsComponent, canActivate: [AuthGuard] },
+  { path: 'meal-plans', component: MealPlansComponent, canActivate: [AuthGuard] },
   { path: 'service-items', component: ServiceItemsComponent, canActivate: [AuthGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'cheffs', component: CheffsComponent, canActivate: [AuthGuard] },

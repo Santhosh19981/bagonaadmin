@@ -340,6 +340,33 @@
 
         <!-- ITEMS TAB -->
         <div *ngIf="detailsActiveTab === 'items'" class="bg-white p-8 rounded-[40px] shadow-sm border border-slate-100">
+          <!-- Multi-day meal plan: day -> meal -> dishes -->
+          <div *ngIf="selectedOrder?.meal_plan?.days?.length" class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><i class="bi bi-calendar2-week text-amber-500"></i> Meal plan · {{ selectedOrder.meal_plan.days.length }} day(s)</h3>
+              <span class="text-xs font-black text-emerald-600">Food subtotal ₹{{ selectedOrder.meal_plan.subtotal | number:'1.0-0' }}</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div *ngFor="let d of selectedOrder.meal_plan.days" class="rounded-3xl border border-slate-100 overflow-hidden">
+                <div class="flex items-center gap-3 px-4 py-3 bg-slate-50">
+                  <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex flex-col items-center justify-center leading-none"><b class="text-sm">{{ d.date | date:'d' }}</b><span class="text-[8px] uppercase opacity-70">{{ d.date | date:'MMM' }}</span></div>
+                  <div class="flex-1"><p class="text-xs font-black text-slate-800">Day {{ d.day_number }}</p><p class="text-[10px] font-bold text-slate-400">{{ d.date | date:'EEEE, d MMM y' }}</p></div>
+                </div>
+                <div class="divide-y divide-dashed divide-slate-100 px-4">
+                  <div *ngFor="let s of d.slots" class="py-3">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <p class="text-xs font-black text-slate-700">{{ s.slot_name }}</p>
+                      <p class="text-[10px] font-bold text-slate-400">{{ s.veg_guests + s.non_veg_guests }} guests · {{ s.veg_guests }} veg / {{ s.non_veg_guests }} non-veg · ₹{{ s.total | number:'1.0-0' }}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span *ngFor="let it of s.items" class="text-[11px] font-semibold text-slate-600 bg-slate-100 rounded-full px-2.5 py-1">{{ it.name }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest mt-8 mb-4 flex items-center gap-2"><i class="bi bi-box-seam text-amber-500"></i> Totals per dish (all days)</h3>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div *ngFor="let item of selectedOrder?.menu_items" class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between group hover:bg-emerald-50 transition-all cursor-default">
               <div class="flex items-center gap-4">
