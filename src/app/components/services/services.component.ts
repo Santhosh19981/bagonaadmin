@@ -50,6 +50,11 @@ export class ServicesComponent implements OnInit {
 
   constructor(private apiService: ApiService, private toastr: ToastrService) { }
 
+  /** Catering is priced from the menu, not service items. */
+  isCatering(service: any): boolean {
+    return /cater/i.test(String(service?.name || ""));
+  }
+
   ngOnInit() {
     this.loadServices();
   }

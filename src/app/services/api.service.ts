@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { config } from '../config';
@@ -294,6 +294,16 @@ export class ApiService {
     return this.http.put(`${this.baseUrl}/vendor-catalog/${vendorId}/services/${serviceId}`, { items });
   }
 
+  /** Every platform dish with the Bhagona cooking price and this chef's picks / own cooking prices. */
+  getChefCatalog(chefId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/chef-catalog/${chefId}`);
+  }
+
+  /** Replaces the dishes a chef cooks. price_override null = Bhagona default cooking price. */
+  saveChefCatalog(chefId: number, items: { item_id: number; price_override: number | null }[]): Observable<any> {
+    return this.http.put(`${this.baseUrl}/chef-catalog/${chefId}`, { items });
+  }
+
   getVendorServiceItemsMaster(vendorId: number, serviceId: number): Observable<any> {
     return this.http.get(`${this.baseUrl}/vendors/service-items/${vendorId}/${serviceId}`);
   }
@@ -312,6 +322,31 @@ export class ApiService {
     let url = `${this.baseUrl}/banners`;
     if (vendorId) url += `?vendor_id=${vendorId}`;
     return this.http.get(url);
+  }
+
+  // --- HOME PAGE HERO BANNERS (admin) ---
+  getHeroBannersAll(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/hero-banners/all`);
+  }
+
+  createHeroBanner(fd: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/hero-banners`, fd);
+  }
+
+  updateHeroBanner(id: number, fd: FormData): Observable<any> {
+    return this.http.put(`${this.baseUrl}/hero-banners/${id}`, fd);
+  }
+
+  setHeroBannerStatus(id: number, isActive: number, actor: { actor_id: number; actor_role: number }): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/hero-banners/${id}/status`, { ...actor, is_active: isActive });
+  }
+
+  reorderHeroBanners(ids: number[], actor: { actor_id: number; actor_role: number }): Observable<any> {
+    return this.http.put(`${this.baseUrl}/hero-banners/reorder`, { ...actor, ids });
+  }
+
+  deleteHeroBanner(id: number, actor: { actor_id: number; actor_role: number }): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/hero-banners/${id}`, { params: { ...actor } as any });
   }
 
   getVendorBanners(vendorId: number): Observable<any> {
@@ -444,6 +479,66 @@ export class ApiService {
 
   getOrderProofCount(orderId: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/order-proofs/${orderId}/count`);
+  }
+
+  // --- SUBSCRIPTION PLANS (sends the login token: plans and payments need a verified user) ---
+  private authOptions(params?: any) {
+    const token = localStorage.getItem('token') || '';
+    return { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }), params };
+  }
+
+  // Admin
+  getSubscriptionPlansAdmin(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/subscriptions/admin/plans`, this.authOptions());
+  }
+
+  createSubscriptionPlan(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/subscriptions/admin/plans`, data, this.authOptions());
+  }
+
+  updateSubscriptionPlan(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/subscriptions/admin/plans/${id}`, data, this.authOptions());
+  }
+
+  setSubscriptionPlanStatus(id: number, isActive: number): Observable<any> {
+    return this.http.patch(`${this.baseUrl}/subscriptions/admin/plans/${id}/status`, { is_active: isActive }, this.authOptions());
+  }
+
+  deleteSubscriptionPlan(id: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/subscriptions/admin/plans/${id}`, this.authOptions());
+  }
+
+  getPartnerSubscriptions(role?: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/subscriptions/admin/partners`, this.authOptions(role ? { role } : undefined));
+  }
+
+  assignPartnerPlan(userId: number, data: { plan_id: number; note?: string }): Observable<any> {
+    return this.http.put(`${this.baseUrl}/subscriptions/admin/partners/${userId}`, data, this.authOptions());
+  }
+
+  getPartnerSubscriptionHistory(userId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/subscriptions/admin/partners/${userId}/history`, this.authOptions());
+  }
+
+  getSubscriptionPayments(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/subscriptions/admin/payments`, this.authOptions());
+  }
+
+  // Chef / vendor
+  getMySubscription(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/subscriptions/me`, this.authOptions());
+  }
+
+  createMySubscriptionOrder(planId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/subscriptions/me/order`, { plan_id: planId }, this.authOptions());
+  }
+
+  verifyMySubscriptionPayment(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/subscriptions/me/verify`, data, this.authOptions());
+  }
+
+  switchToFreePlan(planId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/subscriptions/me/switch-free`, { plan_id: planId }, this.authOptions());
   }
 
 }

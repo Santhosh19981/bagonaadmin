@@ -154,7 +154,13 @@
                 </td>
                 <td class="px-4 py-3">
                   <p class="text-sm font-bold text-slate-800 leading-tight">{{service.name}}</p>
-                  <p class="text-[9px] font-medium text-slate-400 uppercase tracking-tighter">Category Tier</p>
+                  <p class="text-[10px] font-bold mt-0.5">
+                    <span *ngIf="!isCatering(service)">
+                      <span class="text-slate-500">{{ service.item_count || 0 }} items</span> ·
+                      <span [ngClass]="service.partner_count ? 'text-green-600' : 'text-amber-600'">{{ service.partner_count ? service.partner_count + ' partner' + (service.partner_count > 1 ? 's' : '') + ' priced' : 'no partner priced yet' }}</span>
+                    </span>
+                    <span *ngIf="isCatering(service)" class="text-slate-500">Priced from the menu</span>
+                  </p>
                 </td>
                 <td class="px-4 py-3">
                   <span class="text-xs font-medium text-slate-500 truncate max-w-[240px] inline-block"
@@ -214,7 +220,13 @@
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="text-sm font-bold text-slate-800">{{service.name}}</div>
-                  <div class="text-[9px] font-medium text-slate-400 uppercase tracking-wider mt-0.5">Category Tier</div>
+                  <p class="text-[10px] font-bold mt-0.5">
+                    <span *ngIf="!isCatering(service)">
+                      <span class="text-slate-500">{{ service.item_count || 0 }} items</span> ·
+                      <span [ngClass]="service.partner_count ? 'text-green-600' : 'text-amber-600'">{{ service.partner_count ? service.partner_count + ' partner' + (service.partner_count > 1 ? 's' : '') + ' priced' : 'no partner priced yet' }}</span>
+                    </span>
+                    <span *ngIf="isCatering(service)" class="text-slate-500">Priced from the menu</span>
+                  </p>
                 </div>
                 <span [ngClass]="{
                   'bg-green-50 text-green-600': service.status == 'active',

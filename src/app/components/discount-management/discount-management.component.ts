@@ -7,7 +7,7 @@ import { SidemenuComponent } from '../sidemenu/sidemenu.component';
 import { HeaderComponent } from '../header/header.component';
 
 type RuleType = 'guest_count' | 'bill_amount';
-type DiscountType = 'fixed' | 'percentage';
+type DiscountType = 'fixed' | 'percentage' | 'free_plates';
 type StatusFilter = 'all' | RuleType;
 
 interface DiscountForm {
@@ -115,6 +115,7 @@ export class DiscountManagementComponent implements OnInit {
 
   valueLabel(d: { discount_type: string; discount_value: any }) {
     const v = Number(d.discount_value) || 0;
+    if (d.discount_type === 'free_plates') return `${this.trimNum(v)} PLATE${v === 1 ? '' : 'S'} FREE`;
     return d.discount_type === 'percentage' ? `${this.trimNum(v)}% OFF` : `₹${this.money(v)} OFF`;
   }
 
@@ -130,6 +131,10 @@ export class DiscountManagementComponent implements OnInit {
     const who = f.rule_type === 'guest_count'
       ? `Orders with ${this.trimNum(f.min_value)} or more guests`
       : `Orders with a bill of ₹${this.money(f.min_value)} or more`;
+    if (f.discount_type === 'free_plates') {
+      const where = this.isAdmin ? ' from every vendor and chef' : '';
+      return `Orders with ${this.trimNum(f.min_value)} or more guests${where} get ${this.trimNum(f.discount_value)} plate${Number(f.discount_value) === 1 ? '' : 's'} free: the price of ${this.trimNum(f.discount_value)} guest${Number(f.discount_value) === 1 ? '' : 's'} is taken off the bill.`;
+    }
     let what = f.discount_type === 'percentage'
       ? `get ${this.trimNum(f.discount_value)}% off the bill`
       : `get ₹${this.money(f.discount_value)} off`;
@@ -141,6 +146,10 @@ export class DiscountManagementComponent implements OnInit {
   /** Example: what a qualifying customer saves, using the threshold itself for bill rules. */
   get exampleSaving(): string | null {
     const f = this.form;
+    if (f.discount_type === 'free_plates' && f.min_value && f.discount_value) {
+      const plate = 300;
+      return `Example: ${this.trimNum(f.min_value)} guests at ₹${plate}/plate saves ₹${this.money(plate * f.discount_value)}.`;
+    }
     if (f.rule_type !== 'bill_amount' || !f.min_value || !f.discount_value) return null;
     let amt = f.discount_type === 'percentage' ? (f.min_value * f.discount_value) / 100 : f.discount_value;
     if (f.discount_type === 'percentage' && f.max_discount) amt = Math.min(amt, f.max_discount);
@@ -219,6 +228,11 @@ export class DiscountManagementComponent implements OnInit {
     if (this.form.rule_type === t) return;
     this.form.rule_type = t;
     this.form.min_value = null;
+    // Free plates only makes sense with a guest count.
+    if (t === 'bill_amount' && this.form.discount_type === 'free_plates') {
+      this.form.discount_type = 'fixed';
+      this.form.discount_value = null;
+    }
     this.revalidate();
   }
 
@@ -265,7 +279,11 @@ export class DiscountManagementComponent implements OnInit {
       e['min_value'] = 'Enter a minimum bill between ₹1 and ₹10,00,00,000.';
     }
 
-    if (f.discount_type === 'percentage') {
+    if (f.discount_type === 'free_plates') {
+      if (f.rule_type !== 'guest_count') e['discount_value'] = 'Free plates works with a guest count condition only.';
+      else if (!Number.isInteger(val) || val < 1 || val > 10000) e['discount_value'] = 'Free plates must be a whole number between 1 and 10,000.';
+      else if (Number.isInteger(min) && val >= min) e['discount_value'] = 'Free plates must be fewer than the minimum guests.';
+    } else if (f.discount_type === 'percentage') {
       if (!Number.isFinite(val) || val <= 0 || val >= 100) e['discount_value'] = 'Percentage must be greater than 0 and less than 100.';
       if (cap !== null && (!Number.isFinite(cap) || cap < 1)) e['max_discount'] = 'Maximum discount must be at least ₹1, or leave it empty.';
     } else {

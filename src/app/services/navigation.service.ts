@@ -126,11 +126,39 @@ export class NavigationService {
             roles: [3] // Vendor only
         },
         {
+            id: 'chef-menu',
+            label: 'My Menu & Prices',
+            route: '/chef-menu',
+            icon: 'chef-menu',
+            roles: [2] // Chef only: dishes they cook + cooking price per person
+        },
+        {
             id: 'profile-management',
             label: 'My Profile',
             route: '/profile-management',
             icon: 'users',
             roles: [3] // Vendor only
+        },
+        {
+            id: 'subscription-plans',
+            label: 'Subscription Plans',
+            route: '/subscription-plans',
+            icon: 'subscriptions',
+            roles: [4] // Admin only: plans, partner plans, plan payments
+        },
+        {
+            id: 'my-subscription',
+            label: 'My Subscription',
+            route: '/my-subscription',
+            icon: 'subscriptions',
+            roles: [2, 3] // Chef and Vendor: current plan, upgrade, renew
+        },
+        {
+            id: 'hero-banners',
+            label: 'Hero Banners',
+            route: '/hero-banners',
+            icon: 'hero-banners',
+            roles: [4] // Admin only: home page slider
         },
         {
             id: 'banner-management',

@@ -45,6 +45,7 @@ export class MenuItemsComponent implements OnInit {
     name: '',
     description: '',
     price: '',
+    cooking_price: '',
     menu_category_id: '',
     menu_subcategory_id: '',
     status: 'active',
@@ -204,6 +205,7 @@ export class MenuItemsComponent implements OnInit {
         ...item,
         description: item.description || '',
         price: item.price || '',
+        cooking_price: item.cooking_price !== null && item.cooking_price !== undefined ? item.cooking_price : '',
         menu_category_id: item.menu_category_id || '',
         menu_subcategory_id: item.menu_subcategory_id || '',
         status: item.status || 'active',
@@ -221,6 +223,7 @@ export class MenuItemsComponent implements OnInit {
         name: '',
         description: '',
         price: '',
+        cooking_price: '',
         menu_category_id: '',
         menu_subcategory_id: '',
         status: 'active',
@@ -236,6 +239,8 @@ export class MenuItemsComponent implements OnInit {
     fd.append('name', this.newMenuItem.name);
     fd.append('description', this.newMenuItem.description || '');
     fd.append('price', this.newMenuItem.price);
+    // Bhagona's default cooking price per person for chefs (empty = not set)
+    fd.append('cooking_price', this.newMenuItem.cooking_price === null || this.newMenuItem.cooking_price === undefined ? '' : String(this.newMenuItem.cooking_price));
     fd.append('menu_category_id', this.newMenuItem.menu_category_id || '');
     fd.append('menu_subcategory_id', this.newMenuItem.menu_subcategory_id || '');
     fd.append('status', this.newMenuItem.status);

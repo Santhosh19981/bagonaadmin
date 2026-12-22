@@ -1,0 +1,145 @@
+/* Scaled live preview: the stage is rendered at real desktop size and scaled to fit. */
+.hb-stage-box {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.hb-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hb-row[draggable="true"] {
+  cursor: default;
+}
+
+.hb-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+
+  span {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.5rem;
+    background: #fff7ed;
+    color: #ea580c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+}
+
+.hb-optional {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.1em;
+}
+
+.hb-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.35rem;
+}
+
+.hb-input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder {
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+  &:focus {
+    border-color: #fb923c;
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
+  }
+}
+.hb-input-error {
+  border-color: #f87171 !important;
+}
+
+.hb-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-top: 0.35rem;
+  line-height: 1.4;
+}
+.hb-error {
+  font-size: 11px;
+  color: #ef4444;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+.hb-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 8.5rem;
+  border-radius: 1rem;
+  border: 2px dashed #e2e8f0;
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: #fb923c;
+    color: #ea580c;
+  }
+}
+.hb-drop-error {
+  border-color: #f87171;
+}
+.hb-drop-overlay {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.hb-drop:hover .hb-drop-overlay {
+  opacity: 1;
+}
+
+/* Hide number spinners on the display order field */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}

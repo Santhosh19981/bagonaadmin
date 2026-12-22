@@ -1,0 +1,206 @@
+<div class="flex h-screen bg-[#f8fafc] overflow-hidden">
+  <app-sidemenu [menuFromParent]="'chef-menu'" #sidebarComponent></app-sidemenu>
+
+  <div class="flex-1 lg:ml-64 flex flex-col min-w-0 overflow-hidden">
+    <app-header (mobileMenuToggle)="sidebarComponent.toggleSidebar()"></app-header>
+
+    <main class="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 pb-28">
+      <div class="space-y-5 max-w-6xl mx-auto">
+
+        <!-- Page header -->
+        <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-slate-900 via-slate-800 to-orange-900 px-6 py-6 sm:px-8 text-white shadow-xl shadow-slate-900/10">
+          <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-orange-500/20 blur-2xl"></div>
+          <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-orange-500 to-yellow-400 flex items-center justify-center shadow-lg shrink-0">
+                <i class="bi bi-fire text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.25em] text-orange-300">Chef partner</p>
+                <h1 class="text-2xl font-black tracking-tight leading-tight">My Menu &amp; Cooking Prices</h1>
+                <p class="text-xs text-slate-300 font-medium mt-1 max-w-xl">
+                  Pick the dishes you cook. Each dish has a Bhagona default cooking price per person:
+                  keep it, or set your own. Customers see your total for their menu when they choose a chef.
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 shrink-0">
+              <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/10 text-center min-w-[92px]">
+                <p class="text-xl font-black leading-none">{{ selectedCount }}</p>
+                <p class="text-[9px] font-bold uppercase tracking-widest text-slate-300 mt-1">Dishes</p>
+              </div>
+              <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/10 text-center min-w-[92px]">
+                <p class="text-xl font-black leading-none">{{ ownPriceCount }}</p>
+                <p class="text-[9px] font-bold uppercase tracking-widest text-slate-300 mt-1">Own prices</p>
+              </div>
+              <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/10 text-center min-w-[92px]">
+                <p class="text-xl font-black leading-none">₹{{ averagePrice | number:'1.0-0' }}</p>
+                <p class="text-[9px] font-bold uppercase tracking-widest text-slate-300 mt-1">Avg / dish</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Not a chef -->
+        <div *ngIf="!isChef" class="bg-white rounded-[28px] border border-slate-100 py-20 text-center">
+          <i class="bi bi-shield-lock text-3xl text-slate-300"></i>
+          <p class="text-sm font-bold text-slate-600 mt-3">This page is for chef partners only.</p>
+        </div>
+
+        <ng-container *ngIf="isChef">
+          <!-- Toolbar -->
+          <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+              <div class="relative flex-1">
+                <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                <input type="text" [(ngModel)]="search" [placeholder]="'Search ' + items.length + ' dishes...'"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500/30 outline-none font-medium">
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex p-1 bg-slate-50 rounded-xl border border-slate-100">
+                  <button (click)="view = 'all'" [class]="view === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-400'"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all">All</button>
+                  <button (click)="view = 'selected'" [class]="view === 'selected' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-400'"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all">I cook ({{ selectedCount }})</button>
+                </div>
+                <div class="flex items-center bg-slate-50 rounded-xl border border-slate-100 pl-3">
+                  <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">Adjust selected</span>
+                  <input type="number" [(ngModel)]="bulkPercent" placeholder="±%" (keyup.enter)="applyBulkPercent()"
+                    class="w-16 mx-2 px-2 py-1.5 bg-white border border-slate-100 rounded-lg text-xs font-bold text-center outline-none focus:border-orange-500/40">
+                  <button (click)="applyBulkPercent()" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-r-xl text-[11px] font-bold transition-all">Apply</button>
+                </div>
+                <button (click)="toggleAllVisible()"
+                  class="px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-[11px] font-bold border border-solid border-slate-100 transition-all whitespace-nowrap">
+                  {{ allVisibleSelected ? 'Deselect' : 'Select' }} {{ search || categoryFilter !== 'all' ? 'shown' : 'all' }}
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="categories.length" class="flex gap-2 overflow-x-auto pb-1 -mb-1">
+              <button (click)="categoryFilter = 'all'"
+                [class]="categoryFilter === 'all' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-500 border-slate-100 hover:border-slate-300'"
+                class="px-3 py-1.5 rounded-full border border-solid text-[11px] font-bold whitespace-nowrap transition-all">All dishes</button>
+              <button *ngFor="let c of categories" (click)="categoryFilter = c"
+                [class]="categoryFilter === c ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-500 border-slate-100 hover:border-slate-300'"
+                class="px-3 py-1.5 rounded-full border border-solid text-[11px] font-bold whitespace-nowrap transition-all">
+                {{ c }} <span *ngIf="selectedInCategory(c)" class="ml-1 opacity-70">· {{ selectedInCategory(c) }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dishes -->
+          <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm overflow-hidden">
+            <div *ngIf="!loading && filteredItems.length"
+              class="hidden md:grid grid-cols-[28px_1fr_130px_190px_80px] gap-4 px-6 py-2.5 bg-slate-50/70 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <span></span>
+              <span>Dish</span>
+              <span class="text-right">Bhagona default</span>
+              <span>Your cooking price / person</span>
+              <span class="text-right">Change</span>
+            </div>
+
+            <div *ngIf="loading" class="flex flex-col items-center justify-center py-24 gap-3">
+              <div class="w-10 h-10 border-4 border-slate-100 border-t-orange-500 rounded-full animate-spin"></div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Loading menu...</p>
+            </div>
+
+            <div *ngIf="!loading" class="divide-y divide-slate-50">
+              <div *ngFor="let item of filteredItems; trackBy: trackItem"
+                [ngClass]="{ 'bg-orange-50/40': item.is_selected }"
+                class="grid grid-cols-[28px_1fr] md:grid-cols-[28px_1fr_130px_190px_80px] gap-x-4 gap-y-2 items-center px-6 py-3 hover:bg-slate-50/60 transition-colors">
+
+                <button (click)="toggleItem(item)" [attr.aria-pressed]="!!item.is_selected"
+                  [class]="item.is_selected ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-slate-300 text-transparent hover:border-orange-500'"
+                  class="w-6 h-6 shrink-0 rounded-lg border-2 border-solid flex items-center justify-center transition-all">
+                  <i class="bi bi-check-lg text-xs"></i>
+                </button>
+
+                <div (click)="toggleItem(item)" class="flex items-center gap-3 min-w-0 cursor-pointer select-none">
+                  <div class="w-11 h-11 rounded-xl bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
+                    <img *ngIf="item.display_url" [src]="item.display_url" [alt]="item.name" class="w-full h-full object-cover" loading="lazy">
+                    <i *ngIf="!item.display_url" class="bi bi-egg-fried text-slate-300"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800 truncate">{{ item.name }}</p>
+                    <p class="text-[11px] text-slate-400 font-medium truncate">
+                      {{ item.category_name }}
+                      <span class="md:hidden"> · Default {{ item.base_price ? ('₹' + (item.base_price | number:'1.0-2')) : 'not set' }}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <p class="hidden md:block text-right text-sm font-bold">
+                  <ng-container *ngIf="item.base_price; else noDefault">
+                    <span [class.text-slate-400]="hasOwnPrice(item)" [class.line-through]="hasOwnPrice(item) && !errors[item.item_id]"
+                      [class.text-slate-700]="!hasOwnPrice(item)">₹{{ item.base_price | number:'1.0-2' }}</span>
+                  </ng-container>
+                  <ng-template #noDefault>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[9px] font-black uppercase tracking-wider">Not set</span>
+                  </ng-template>
+                </p>
+
+                <div class="col-start-2 md:col-start-auto">
+                  <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₹</span>
+                    <input type="number" min="1" step="0.5"
+                      [(ngModel)]="item.priceInput" (ngModelChange)="onPriceChange(item)"
+                      [placeholder]="item.base_price ? (item.base_price | number:'1.0-2') + ' (default)' : 'Your price'"
+                      [disabled]="!item.is_selected"
+                      [class.ring-2]="errors[item.item_id]" [class.ring-red-300]="errors[item.item_id]"
+                      class="w-full pl-7 pr-14 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-medium outline-none focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/10 disabled:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed">
+                    <span class="absolute right-7 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">/pp</span>
+                    <button *ngIf="hasOwnPrice(item)" (click)="resetPrice(item)" title="Use Bhagona default"
+                      class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md text-slate-300 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center">
+                      <i class="bi bi-arrow-counterclockwise text-xs"></i>
+                    </button>
+                  </div>
+                  <p *ngIf="errors[item.item_id]" class="text-[10px] text-red-500 font-semibold mt-0.5">{{ errors[item.item_id] }}</p>
+                </div>
+
+                <div class="col-start-2 md:col-start-auto md:text-right">
+                  <span *ngIf="priceChange(item) as ch"
+                    [class]="ch > 0 ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-green-600'"
+                    class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-black">
+                    <i class="bi" [class.bi-arrow-up-short]="ch > 0" [class.bi-arrow-down-short]="ch < 0"></i>{{ ch > 0 ? '+' : '' }}{{ ch }}%
+                  </span>
+                  <span *ngIf="!priceChange(item) && item.is_selected && !hasOwnPrice(item)" class="text-[11px] font-bold text-slate-300">Default</span>
+                  <span *ngIf="!priceChange(item) && item.is_selected && hasOwnPrice(item) && !item.base_price" class="text-[11px] font-bold text-orange-500">Own</span>
+                </div>
+              </div>
+
+              <div *ngIf="filteredItems.length === 0" class="text-center py-16">
+                <i class="bi bi-egg-fried text-2xl text-slate-300 block mb-2"></i>
+                <p class="text-sm font-bold text-slate-500">
+                  {{ items.length === 0 ? 'Bhagona has not added dishes yet.' : (view === 'selected' ? 'You have not picked any dishes yet.' : 'No dishes match your search.') }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </main>
+
+    <!-- Sticky save bar -->
+    <div *ngIf="isChef && !loading" class="fixed bottom-0 right-0 left-0 lg:left-64 z-30 px-4 sm:px-8 pb-4">
+      <div class="max-w-6xl mx-auto bg-white/95 backdrop-blur border border-slate-100 shadow-2xl shadow-slate-900/10 rounded-2xl px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-5 text-sm">
+          <p class="font-bold text-slate-600"><span class="font-black text-slate-900">{{ selectedCount }}</span> / {{ items.length }} dishes</p>
+          <p class="font-bold text-slate-600">
+            <span class="font-black text-slate-900">{{ ownPriceCount }}</span> own prices
+            <button *ngIf="ownPriceCount" (click)="resetAllPrices()" class="ml-1 text-[11px] font-bold text-slate-400 hover:text-slate-700 underline">reset all</button>
+          </p>
+          <p *ngIf="errorCount" class="text-xs font-bold text-red-500"><i class="bi bi-exclamation-circle"></i> {{ errorCount }} to fix</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button (click)="discard()" [disabled]="saving || !isDirty"
+            class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors disabled:opacity-40">Discard</button>
+          <button (click)="save()" [disabled]="saving || !isDirty"
+            class="px-7 py-2.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-black transition-all shadow-lg shadow-orange-500/20 flex items-center gap-2 active:scale-95">
+            <i *ngIf="saving" class="bi bi-arrow-repeat animate-spin"></i>
+            {{ saving ? 'Saving...' : (isDirty ? 'Save Menu' : 'All saved') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

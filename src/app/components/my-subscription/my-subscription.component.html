@@ -1,0 +1,235 @@
+<div class="flex h-screen bg-[#f8fafc] overflow-hidden">
+    <app-sidemenu [menuFromParent]="'my-subscription'" #sidebarComponent></app-sidemenu>
+
+    <div class="flex-1 lg:ml-64 flex flex-col min-w-0 overflow-hidden">
+        <app-header (mobileMenuToggle)="sidebarComponent.toggleSidebar()"></app-header>
+
+        <main class="flex-1 overflow-y-auto px-[1rem] py-8 sm:px-6 lg:px-8">
+            <div class="space-y-6 max-w-6xl">
+
+                <div>
+                    <h1 class="text-2xl font-black text-slate-800 tracking-tight">My Subscription</h1>
+                    <p class="text-sm text-slate-500 font-medium">Partners on higher plans are shown to customers first. Upgrade any time.</p>
+                </div>
+
+                <!-- Loading -->
+                <div *ngIf="loading" class="flex justify-center py-20">
+                    <div class="w-10 h-10 border-4 border-slate-100 border-t-orange-600 rounded-full animate-spin"></div>
+                </div>
+
+                <!-- Error -->
+                <div *ngIf="!loading && loadError" class="text-center py-16 bg-white rounded-[3rem] border border-slate-100">
+                    <i class="bi bi-wifi-off text-3xl text-slate-300"></i>
+                    <p class="text-sm font-bold text-slate-500 mt-2">We couldn't load your subscription.</p>
+                    <button (click)="load()" class="mt-[0.75rem] text-orange-600 font-bold text-sm hover:underline">Try again</button>
+                </div>
+
+                <ng-container *ngIf="!loading && !loadError">
+
+                    <!-- No plans configured -->
+                    <div *ngIf="!plans.length && !current" class="flex flex-col items-center justify-center py-20 px-6 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+                        <div class="w-20 h-20 bg-orange-50 rounded-3xl flex items-center justify-center mb-[1rem]"><i class="bi bi-gem text-3xl text-orange-300"></i></div>
+                        <h3 class="text-lg font-black text-slate-800">No plans available yet</h3>
+                        <p class="text-sm text-slate-400 font-medium mt-1 max-w-md">Bhagona hasn't published subscription plans. You can keep taking orders as usual.</p>
+                    </div>
+
+                    <!-- Expiry warning -->
+                    <div *ngIf="current && expiringSoon && renewPlan"
+                        class="flex flex-col sm:flex-row sm:items-center gap-[0.75rem] px-[1.25rem] py-[1rem] rounded-3xl bg-amber-50 border border-amber-100">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-black text-amber-800">Your {{ current.name }} plan {{ days === 0 ? 'ends today' : 'ends in ' + days + ' day' + (days === 1 ? '' : 's') }}</p>
+                            <p class="text-xs font-medium text-amber-700">Renew now to keep your place at the top of customer listings.</p>
+                        </div>
+                        <button (click)="ask(renewPlan)" class="px-[1.25rem] py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl text-sm transition-all">Renew Now</button>
+                    </div>
+
+                    <!-- Current plan -->
+                    <div *ngIf="current" class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <div class="lg:col-span-3 relative rounded-[2rem] overflow-hidden text-white bg-gradient-to-br shadow-xl" [ngClass]="planTheme(current.theme).hero">
+                            <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-white/10"></div>
+                            <div class="absolute right-24 -bottom-20 w-40 h-40 rounded-full bg-white/5"></div>
+                            <div class="relative p-7 space-y-5">
+                                <div class="flex items-start justify-between gap-[1rem]">
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">Current plan</p>
+                                        <h2 class="text-3xl font-black tracking-tight truncate">{{ current.name }}</h2>
+                                        <p *ngIf="current.tagline" class="text-sm font-medium opacity-90 mt-1">{{ current.tagline }}</p>
+                                    </div>
+                                    <span class="px-[0.75rem] py-1 rounded-full bg-white/20 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">
+                                        {{ current.is_paid ? 'Active' : 'Free' }}
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-[0.75rem]">
+                                    <div class="p-[0.75rem] rounded-2xl bg-white/15 backdrop-blur-sm">
+                                        <p class="text-[9px] font-black uppercase tracking-widest opacity-75">Price</p>
+                                        <p class="text-lg font-black">{{ current.is_paid ? inr(current.price) : 'Free' }}</p>
+                                    </div>
+                                    <div class="p-[0.75rem] rounded-2xl bg-white/15 backdrop-blur-sm">
+                                        <p class="text-[9px] font-black uppercase tracking-widest opacity-75">Valid until</p>
+                                        <p class="text-lg font-black">{{ current.end_date ? (current.end_date | date:'d MMM y') : 'No expiry' }}</p>
+                                    </div>
+                                    <div class="p-[0.75rem] rounded-2xl bg-white/15 backdrop-blur-sm col-span-2 sm:col-span-1">
+                                        <p class="text-[9px] font-black uppercase tracking-widest opacity-75">Listing</p>
+                                        <p class="text-lg font-black">Rank {{ current.priority }}</p>
+                                    </div>
+                                </div>
+
+                                <div *ngIf="current.end_date" class="space-y-1.5">
+                                    <div class="h-2 rounded-full bg-white/20 overflow-hidden">
+                                        <div class="h-full rounded-full bg-white transition-all" [style.width.%]="periodUsed"></div>
+                                    </div>
+                                    <p class="text-[11px] font-bold opacity-85">
+                                        {{ days !== null && days > 0 ? days + ' day' + (days === 1 ? '' : 's') + ' left' : 'Ends today' }}
+                                        · started {{ current.start_date | date:'d MMM y' }}
+                                    </p>
+                                </div>
+                                <p *ngIf="current.is_fallback" class="text-[11px] font-bold opacity-85">
+                                    You're on the default free plan. Upgrade to be shown above other partners.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6 flex flex-col">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-[0.75rem]">What you get</p>
+                            <ul *ngIf="current.features?.length" class="space-y-2.5">
+                                <li *ngFor="let f of current.features" class="flex items-start gap-2 text-[13px] font-semibold text-slate-600">
+                                    <i class="bi bi-check-circle-fill mt-px" [ngClass]="planTheme(current.theme).check"></i><span>{{ f }}</span>
+                                </li>
+                            </ul>
+                            <p *ngIf="!current.features?.length" class="text-xs font-medium text-slate-400">Listed to customers on Bhagona.</p>
+                            <button *ngIf="hasUpgrade" (click)="planGrid.scrollIntoView({ behavior: 'smooth' })"
+                                class="mt-auto pt-[1.25rem] text-left text-sm font-black text-orange-600 hover:underline">
+                                <i class="bi bi-arrow-up-circle"></i> See upgrade options
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Plans -->
+                    <div #planGrid class="space-y-4 scroll-mt-6">
+                        <div *ngIf="plans.length">
+                            <h2 class="text-lg font-black text-slate-800">Plans</h2>
+                            <p class="text-xs font-medium text-slate-500">Pay securely with Razorpay. Your new plan applies right away.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-[1.25rem]">
+                            <div *ngFor="let p of plans"
+                                class="relative bg-white rounded-[2rem] border-2 shadow-sm flex flex-col overflow-hidden transition-all duration-300"
+                                [ngClass]="p.action === 'current' || p.action === 'renew' ? 'border-orange-400 shadow-orange-500/10 shadow-lg' : (p.action === 'upgrade' ? 'border-slate-100 hover:shadow-xl hover:-translate-y-0.5' : 'border-slate-100 opacity-70')">
+
+                                <span *ngIf="p.is_popular && p.action === 'upgrade'"
+                                    class="absolute top-4 right-4 z-10 px-2.5 py-1 rounded-full bg-white text-orange-600 text-[9px] font-black uppercase tracking-widest shadow">
+                                    <i class="bi bi-star-fill"></i> Most popular
+                                </span>
+
+                                <div class="relative px-6 pt-6 pb-[1.25rem] text-white bg-gradient-to-br" [ngClass]="planTheme(p.theme).hero">
+                                    <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10"></div>
+                                    <p class="relative text-lg font-black truncate pr-24">{{ p.name }}</p>
+                                    <p class="relative mt-2">
+                                        <span class="text-3xl font-black">{{ p.is_free ? 'Free' : inr(p.price) }}</span>
+                                        <span class="text-xs font-bold opacity-80"> / {{ periodLabel(p.duration_months, p.is_free) }}</span>
+                                    </p>
+                                    <p *ngIf="p.tagline" class="relative text-xs opacity-90 mt-1 line-clamp-2">{{ p.tagline }}</p>
+                                </div>
+
+                                <div class="p-6 flex flex-col gap-[1rem] flex-grow">
+                                    <ul class="space-y-2 flex-grow">
+                                        <li *ngFor="let f of p.features" class="flex items-start gap-2 text-[12px] font-semibold text-slate-600">
+                                            <i class="bi bi-check-circle-fill mt-px" [ngClass]="planTheme(p.theme).check"></i><span>{{ f }}</span>
+                                        </li>
+                                    </ul>
+
+                                    <button (click)="ask(p)" [disabled]="!canAct(p) || busyPlanId !== null"
+                                        [ngClass]="{
+                                            'bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-600/25': p.action === 'upgrade',
+                                            'bg-slate-800 hover:bg-slate-900 text-white': p.action === 'renew' || p.action === 'switch_free',
+                                            'bg-green-50 text-green-700': p.action === 'current',
+                                            'bg-slate-50 text-slate-400': p.action === 'lower'
+                                        }"
+                                        class="w-full py-[0.75rem] rounded-2xl text-sm font-black transition-all disabled:cursor-default flex items-center justify-center gap-2">
+                                        <span *ngIf="busyPlanId === p.id" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                        <i *ngIf="p.action === 'current'" class="bi bi-check2-circle"></i>
+                                        <i *ngIf="p.action === 'upgrade' && busyPlanId !== p.id" class="bi bi-arrow-up-circle"></i>
+                                        {{ actionLabel(p) }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History -->
+                    <div *ngIf="history.length" class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="px-6 py-[1rem] border-b border-slate-50">
+                            <h2 class="text-base font-black text-slate-800">Plan History</h2>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left min-w-[640px]">
+                                <thead>
+                                    <tr class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        <th class="px-6 py-[0.75rem]">Plan</th>
+                                        <th class="px-6 py-[0.75rem]">Period</th>
+                                        <th class="px-6 py-[0.75rem]">How</th>
+                                        <th class="px-6 py-[0.75rem]">Paid</th>
+                                        <th class="px-6 py-[0.75rem] text-right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let h of history" class="border-t border-slate-50">
+                                        <td class="px-6 py-3.5 text-sm font-bold text-slate-800">{{ h.plan_name }}</td>
+                                        <td class="px-6 py-3.5 text-[12px] font-semibold text-slate-600 whitespace-nowrap">
+                                            {{ h.start_date | date:'d MMM y' }} – {{ h.end_date ? (h.end_date | date:'d MMM y') : 'No expiry' }}
+                                        </td>
+                                        <td class="px-6 py-3.5 text-[12px] font-semibold text-slate-600">{{ sourceLabels[h.source] || h.source }}</td>
+                                        <td class="px-6 py-3.5">
+                                            <p class="text-sm font-black text-slate-700">{{ h.amount_paid > 0 ? inr(h.amount_paid) : '—' }}</p>
+                                            <p *ngIf="h.razorpay_payment_id" class="text-[10px] font-mono text-slate-400">{{ h.razorpay_payment_id }}</p>
+                                        </td>
+                                        <td class="px-6 py-3.5 text-right">
+                                            <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg" [ngClass]="statusLabels[h.status]?.cls">{{ statusLabels[h.status]?.label || h.status }}</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </ng-container>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirm -->
+    <div *ngIf="confirmPlan" (click)="closeConfirm()"
+        class="fixed inset-0 z-50 flex items-center justify-center p-[1rem] bg-slate-900/60 backdrop-blur-sm">
+        <div (click)="$event.stopPropagation()" class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95">
+            <div class="relative px-7 py-6 text-white bg-gradient-to-br" [ngClass]="planTheme(confirmPlan.theme).hero">
+                <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10"></div>
+                <p class="relative text-[10px] font-black uppercase tracking-[0.2em] opacity-80">
+                    {{ confirmPlan.action === 'renew' ? 'Renew plan' : (confirmPlan.action === 'switch_free' ? 'Switch plan' : 'Upgrade to') }}
+                </p>
+                <p class="relative text-2xl font-black">{{ confirmPlan.name }}</p>
+                <p class="relative mt-1">
+                    <span class="text-xl font-black">{{ confirmPlan.is_free ? 'Free' : inr(confirmPlan.price) }}</span>
+                    <span class="text-xs font-bold opacity-80"> / {{ periodLabel(confirmPlan.duration_months, confirmPlan.is_free) }}</span>
+                </p>
+            </div>
+            <div class="px-7 py-[1.25rem] space-y-3">
+                <p class="text-sm font-medium text-slate-600 flex items-start gap-2"><i class="bi bi-calendar-check text-orange-500 mt-px"></i>{{ startNote(confirmPlan) }}</p>
+                <p *ngIf="!confirmPlan.is_free" class="text-sm font-medium text-slate-600 flex items-start gap-2"><i class="bi bi-shield-check text-orange-500 mt-px"></i>Secure payment through Razorpay (UPI, cards, netbanking).</p>
+                <p *ngIf="stage" class="text-xs font-bold text-orange-600 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 border-2 border-orange-200 border-t-orange-600 rounded-full animate-spin"></span>
+                    {{ stage === 'order' ? 'Starting secure payment…' : (stage === 'payment' ? 'Complete the payment in the Razorpay window…' : 'Confirming your plan…') }}
+                </p>
+            </div>
+            <div class="flex gap-[0.75rem] px-7 pb-6">
+                <button (click)="closeConfirm()" [disabled]="busyPlanId !== null"
+                    class="flex-1 px-[1rem] py-[0.75rem] bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-all disabled:opacity-50">Cancel</button>
+                <button (click)="proceed()" [disabled]="busyPlanId !== null"
+                    class="flex-1 px-[1rem] py-[0.75rem] bg-orange-600 text-white font-bold rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-600/30 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                    <span *ngIf="busyPlanId !== null" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                    {{ confirmPlan.is_free ? 'Confirm' : 'Pay ' + inr(confirmPlan.price) }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

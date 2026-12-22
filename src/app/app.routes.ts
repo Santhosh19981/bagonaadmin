@@ -18,11 +18,13 @@ import { MenuSubcategoryComponent } from './components/menu-subcategory/menu-sub
 import { MyServicesComponent } from './components/my-services/my-services.component';
 import { ProfileManagementComponent } from './components/profile-management/profile-management.component';
 import { BannerManagementComponent } from './components/banner-management/banner-management.component';
+import { HeroBannersComponent } from './components/hero-banners/hero-banners.component';
 import { ReviewManagementComponent } from './components/review-management/review-management.component';
 import { OfferManagementComponent } from './components/offer-management/offer-management.component';
 import { AccountsComponent } from './components/accounts/accounts.component';
 import { DiscountManagementComponent } from './components/discount-management/discount-management.component';
 import { MealPlansComponent } from './components/meal-plans/meal-plans.component';
+import { ChefMenuComponent } from './components/chef-menu/chef-menu.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full', },
@@ -44,10 +46,21 @@ export const routes: Routes = [
   { path: 'my-services', component: MyServicesComponent, canActivate: [AuthGuard] },
   { path: 'profile-management', component: ProfileManagementComponent, canActivate: [AuthGuard] },
   { path: 'banner-management', component: BannerManagementComponent, canActivate: [AuthGuard] },
+  { path: 'hero-banners', component: HeroBannersComponent, canActivate: [AuthGuard] },
   { path: 'review-management', component: ReviewManagementComponent, canActivate: [AuthGuard] },
   { path: 'offer-management', component: OfferManagementComponent, canActivate: [AuthGuard] },
   { path: 'accounts', component: AccountsComponent, canActivate: [AuthGuard] },
   { path: 'discount-management', component: DiscountManagementComponent, canActivate: [AuthGuard] },
+  { path: 'chef-menu', component: ChefMenuComponent, canActivate: [AuthGuard] },
+  // Loaded on demand to keep the initial bundle under its size budget
+  {
+    path: 'subscription-plans', canActivate: [AuthGuard],
+    loadComponent: () => import('./components/subscription-plans/subscription-plans.component').then(m => m.SubscriptionPlansComponent)
+  },
+  {
+    path: 'my-subscription', canActivate: [AuthGuard],
+    loadComponent: () => import('./components/my-subscription/my-subscription.component').then(m => m.MySubscriptionComponent)
+  },
 
 
 ];

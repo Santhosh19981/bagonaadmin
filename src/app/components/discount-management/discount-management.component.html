@@ -267,31 +267,42 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1 px-0.5">Type</label>
-                                    <div class="grid grid-cols-2 gap-1 p-1 bg-slate-50 rounded-xl">
+                                    <div class="grid grid-cols-3 gap-1 p-1 bg-slate-50 rounded-xl">
                                         <button type="button" (click)="setDiscountType('fixed')"
                                             [class]="form.discount_type === 'fixed' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
                                             class="py-1.5 rounded-lg text-xs font-bold transition-all">₹ Fixed</button>
                                         <button type="button" (click)="setDiscountType('percentage')"
                                             [class]="form.discount_type === 'percentage' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
-                                            class="py-1.5 rounded-lg text-xs font-bold transition-all">% Percent</button>
+                                            class="py-1.5 rounded-lg text-xs font-bold transition-all">% Off</button>
+                                        <button type="button" (click)="setDiscountType('free_plates')" [disabled]="form.rule_type !== 'guest_count'"
+                                            [title]="form.rule_type !== 'guest_count' ? 'Free plates needs a guest count condition' : 'Give plates free on big orders'"
+                                            [class]="form.discount_type === 'free_plates' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+                                            class="py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">🍽 Plates</button>
                                     </div>
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1 px-0.5">
-                                        {{ form.discount_type === 'percentage' ? 'Percentage off' : 'Amount off' }}
+                                        {{ form.discount_type === 'percentage' ? 'Percentage off' : (form.discount_type === 'free_plates' ? 'Free plates' : 'Amount off') }}
                                     </label>
                                     <div class="relative">
                                         <span *ngIf="form.discount_type === 'fixed'" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₹</span>
                                         <input type="number" [(ngModel)]="form.discount_value" (ngModelChange)="revalidate()" min="0"
-                                            [max]="form.discount_type === 'percentage' ? 99.99 : 10000000"
-                                            [placeholder]="form.discount_type === 'percentage' ? '10' : '2000'"
+                                            [max]="form.discount_type === 'percentage' ? 99.99 : (form.discount_type === 'free_plates' ? 10000 : 10000000)"
+                                            [step]="form.discount_type === 'free_plates' ? 1 : 'any'"
+                                            [placeholder]="form.discount_type === 'percentage' ? '10' : (form.discount_type === 'free_plates' ? '10' : '2000')"
                                             [class.pl-9]="form.discount_type === 'fixed'" [class.pl-3.5]="form.discount_type !== 'fixed'"
+                                            [class.pr-16]="form.discount_type === 'free_plates'"
                                             [class.ring-2]="errors['discount_value']" [class.ring-red-300]="errors['discount_value']"
                                             class="w-full pr-9 py-2.5 bg-slate-50 border-none rounded-xl text-sm font-semibold text-slate-800 placeholder:text-slate-300 focus:ring-2 focus:ring-orange-500/20 outline-none">
                                         <span *ngIf="form.discount_type === 'percentage'" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">%</span>
+                                        <span *ngIf="form.discount_type === 'free_plates'" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">plates</span>
                                     </div>
                                 </div>
                             </div>
+                            <p *ngIf="form.discount_type === 'free_plates'" class="text-[11px] text-slate-500 font-medium px-0.5 flex items-start gap-1.5">
+                                <i class="bi bi-info-circle text-orange-500 mt-px"></i>
+                                The price of that many plates (your per-plate price for the customer's menu) comes off the bill, e.g. 1000+ guests → 10 plates free.
+                            </p>
                             <p *ngIf="errors['discount_value']" class="text-[11px] text-red-500 font-semibold px-0.5">
                                 {{ errors['discount_value'] }}
                             </p>
